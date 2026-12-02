@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111517">
+  <title>SINKA Market Radar</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div><div class="eyebrow">SINKA / OKX 永續合約</div><h1>市場雷達</h1></div>
+      <div class="connection"><i id="indicator"></i><span id="connection">正在連線</span></div>
+    </header>
+    <section aria-labelledby="major-title">
+      <div class="section-heading"><h2 id="major-title">五大主流幣</h2><span>即時價格 · 24h 漲跌</span></div>
+      <div id="majors" class="majors"></div>
+    </section>
+    <div class="workspace">
+      <section class="panel scanner" aria-labelledby="scan-title">
+        <div class="section-heading">
+          <h2 id="scan-title">全市場前五</h2>
+          <button id="scan" type="button">重新掃描</button>
+        </div>
+        <p id="coverage" role="status">正在取得合約清單…</p>
+        <progress id="progress" aria-label="掃描進度" hidden></progress>
+        <div class="scan-head" aria-hidden="true"><span>合約</span><span>方向</span><span>歷史勝率</span></div>
+        <div id="results"></div>
+      </section>
+      <section class="panel plan" id="plan" aria-labelledby="plan-title">
+        <div class="section-heading"><h2 id="plan-title" tabindex="-1">交易規劃</h2><span>1H 策略</span></div>
+        <div id="detail"></div>
+      </section>
+    </div>
+    <details>
+      <summary>策略、勝率與排名怎麼算</summary>
+      <p>每次掃描涵蓋 OKX 全部上架且交易中的 USDT 永續合約。分析最多約 600 根連續已收盤的 1H K 線，用 EMA20、EMA50 與 ATR14 判定方向。最近收盤附近的現價可作為參考進場價，止損約 1.25 ATR，止盈約 2 倍風險，最長觀察 6 小時。</p>
+      <p>歷史勝率 = 同方向、不重疊的歷史交易中，扣除假設雙邊成本 0.12% 後的獲利比例。回測以次根開盤價進場，跳空超出進場區則跳過，同根觸及止盈止損時先計止損，超時以收盤價結算。成本假設不含資金費率，實際滑價及手續費會變動。歷史勝率無法保證未來勝率。</p>
+      <p>排行依勝率的 Wilson 95% 下界排序，同分比平均報酬，再比樣本數。至少 12 筆同方向樣本、歷史平均報酬為正且現價仍在進場範圍才入榜。少於五支符合條件時顯示實際數量。工具提供估算與參考價位，交易由你自行下單。</p>
+    </details>
+  </main>
+</body>
+</html>
