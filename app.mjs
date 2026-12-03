@@ -3,7 +3,14 @@ import { MAIN, history, instruments, quoteFromRow, quoteStream, scanPool, ticker
 
 const el = id => document.getElementById(id);
 const quotes = new Map();
+const cacheKey = 'sinka-market-analysis-v1';
 const analyses = new Map();
+let cachedAnalyses = new Map();
+try {
+  cachedAnalyses = new Map(JSON.parse(localStorage.getItem(cacheKey) || '[]'));
+} catch {
+  // Scanning also works when browser storage is unavailable.
+}
 const universe = new Map();
 const buttons = new Map();
 let selected = MAIN[0];
@@ -176,7 +183,17 @@ async function scan() {
     const ordered = [...new Set([...MAIN, ...universe.keys()])].filter(id => universe.has(id));
     total = ordered.length;
     const next = new Map();
-    await scanPool(ordered, async id => {
+    const uncached = ordered.filter(id => {
+      const data = cachedAnalyses.get(id);
+      if (data?.ts !== (scanHour - 1) * HOUR ||
+          data.tick !== Number(universe.get(id).tickSz)) return true;
+      next.set(id, data);
+      analyses.set(id, data);
+      processed++;
+      return false;
+    });
+    render();
+    await scanPool(uncached, async id => {
       try {
         const candles = candlesFromRows(await history(id));
         const data = analyze(candles, Number(universe.get(id).tickSz));
@@ -190,6 +207,12 @@ async function scan() {
         scheduleRender();
       }
     });
+    cachedAnalyses = next;
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify([...next]));
+    } catch {
+      // Keep the in-memory cache even if saving fails.
+    }
     analyses.clear();
     for (const [id, data] of next) analyses.set(id, data);
     ranks = [...next].filter(([, data]) => data.expectedR > 0)
